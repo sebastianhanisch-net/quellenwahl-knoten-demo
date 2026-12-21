@@ -1,9 +1,9 @@
 # Quellenwahl: Reicht Zufall als Modell der Ankünfte? – Streamlit-Demo
 
-**[→ Demo live ausprobieren](https://sebastianhanisch-quellenwahl-knoten-demo.streamlit.app/)** *(geplante Adresse, **noch nicht deployt**: der Link zeigt bis zum Deploy ins Leere)*
+**[→ Demo live ausprobieren](https://sebastianhanisch-quellenwahl-knoten-demo.streamlit.app/)**
 
 Stück 8 der Reihe „Quelle aus Touren“ für die Website „Sebastian Hanisch – Operations Research und Machine Learning“. Die Stücke 1 bis 5 (Quellen am Knoten, Verspätung am Fahrplan, Flotte statt Strom, Zwei Quellen an einem Knoten)
-**führen vor**, wie die Wartezeit von der Quelle abhängt; dieses Stück **wählt**: Welches ist das einfachste Modell der Ankünfte, das die mittlere Wartezeit noch auf 25 % trifft? Die Stücke 1, 2, 3 und 5 (Stück 4 ist ein Reiter in Stück 3) sind noch nicht deployt und nicht auf der Website.
+**führen vor**, wie die Wartezeit von der Quelle abhängt; dieses Stück **wählt**: Welches ist das einfachste Modell der Ankünfte, das die mittlere Wartezeit noch auf 25 % trifft? Die Stücke 1, 2, 3 und 5 (Stück 4 ist ein Reiter in Stück 3) sind noch nicht auf der Website.
 
 ## Warum dieses Problem
 
