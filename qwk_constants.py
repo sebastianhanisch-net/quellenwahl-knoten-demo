@@ -15,7 +15,7 @@ KS_CHOICES, DEFAULT_KS = (1, 2, 4, 16), 2               # Streuung der Bedienzei
 M_MIN, M_MAX, DEFAULT_M = 1, 16, 4                      # Pulkgröße des Fahrplans
 D_MIN, D_MAX, DEFAULT_D, D_STEP = 0.0, 2.0, 0.0, 0.25  # Verspätung in Takten
 MIN_MIN, MIN_MAX, DEFAULT_MIN = 1, 30, 10               # Bedienzeit in Minuten, nur für die Umrechnung der Anzeige
-SEED_MAX, DEFAULT_SEED = 999999, 14400
+SEED_MAX, DEFAULT_SEED = 999999, 20000           # außerhalb aller Tabellen- und Prüf-Seeds (14400 bis 16299): die Nachprobe ist damit ein neuer Lauf
 
 # Entscheidungsregel (vor der Messung festgelegt, tools/HYPOTHESEN.md)
 TOL = 0.25                      # „Modell reicht“: Abstand zur Welt höchstens 25 %
@@ -65,11 +65,11 @@ PRESET_ERWARTET = {
     "Kein Muster": "Poisson",
 }
 PRESET_HELP = {
-    "Standardfall (Voreinstellung)": "12 Fahrzeuge je Bediener (24 Fahrzeuge für 2 Bediener), Tour mit Erlang-4-Streuung, nominale Last 90 %: Das offene Poisson-Modell überschätzt die Wartezeit der Flotte um mehr als 25 %, die Regel empfiehlt die Flotte.",
+    "Standardfall (Voreinstellung)": "12 Fahrzeuge je Bediener (24 Fahrzeuge für 2 Bediener), Tour mit Erlang-4-Streuung, nominale Last 90 %: Das offene Poisson-Modell (mit dem Durchsatz der Flotte als Rate) überschätzt die Wartezeit der Flotte um mehr als 25 %, die Regel empfiehlt die Flotte.",
     "Kleine Flotte: Poisson wäre falsch": "Drei Fahrzeuge je Bediener (sechs für zwei Bediener): Wer wartet, fehlt sofort als nächste Ankunft; die Rückkopplung macht das offene Modell unbrauchbar, die Regel empfiehlt die Flotte.",
-    "Große Flotte: Poisson reicht": "32 Fahrzeuge je Bediener (128 für vier Bediener) bei nomineller Last 70 %: Die Rückkopplung ist so schwach, dass das einfache offene Modell innerhalb von 25 % liegt.",
-    "Fahrplan mit Pulk 8 bei Last 60 %": "Acht Fahrzeuge zugleich je Fahrplanzeit, pünktlich, Last 60 %: Der Fahrplan wartet viel länger als der Zufall, Poisson und Einzelfahrplan reichen nicht; der pünktliche Pulk-Fahrplan ist das einfachste Modell, das reicht.",
+    "Große Flotte: Poisson reicht": "32 Fahrzeuge je Bediener (128 für vier Bediener) bei nomineller Last 70 %: Die Rückkopplung ist so schwach, dass das einfache offene Modell innerhalb von 25 % liegt, wenn seine Rate der tatsächliche Durchsatz ist.",
+    "Fahrplan mit Pulk 8 bei Last 60 %": "Acht Fahrzeuge zugleich je Fahrplanzeit, pünktlich, Last 60 %: Der Fahrplan wartet viel länger als der Zufall, Poisson und Einzelfahrplan reichen nicht; es braucht den pünktlichen Pulk-Fahrplan selbst.",
     "Verspätung verwischt den Pulk": "Derselbe Fahrplan, aber jedes Fahrzeug im Mittel 2 Takte verspätet: Die Verspätung löst den Pulk auf, und das einfache Poisson-Modell liegt wieder innerhalb von 25 %.",
-    "Pulk 8 bei Last 80 % mit Verspätung": "Bei Last 80 % und 2 Takten Verspätung reicht Poisson (noch) nicht, und die einfacheren Fahrpläne auch nicht: Es braucht den Pulk-Fahrplan mit Verspätung.",
+    "Pulk 8 bei Last 80 % mit Verspätung": "Bei Last 80 % und 2 Takten Verspätung reicht Poisson nicht, und die einfacheren Fahrpläne auch nicht: Es braucht den Pulk-Fahrplan mit Verspätung.",
     "Kein Muster": "Keine Flotte, kein Fahrplan: Ankünfte ohne erkennbares Muster; Poisson ist das Modell.",
 }

@@ -156,12 +156,14 @@ def szene_hash(sz: dict) -> str:
     return hashlib.sha256(szene_text(sz).encode("utf-8")).hexdigest()
 
 
-def felder(art: str, empfohlen: str) -> tuple[str, str]:
-    """Die zwei Felder nebeneinander: die Welt und das Modell, das man dafür nähme. Ist Poisson empfohlen oder gibt es kein Muster (Zufall), steht daneben bei der Fahrplan-Welt
-    der einfachste Gegenspieler Poisson; bei der Flotte immer Poisson (das einzige einfachere Modell). Sonst das empfohlene Modell."""
+def felder(art: str, empfohlen: str, m: int = 1, d: float = 0.0) -> tuple[str, str]:
+    """Die zwei Felder nebeneinander: links die Welt, rechts ein Vergleichsmodell. Beim Fahrplan ist das das empfohlene Modell, wenn es einfacher ist als die Welt, sonst Poisson;
+    bei Flotte und Zufall immer Poisson (bei Zufall ist das die Welt selbst)."""
     if art == "Flotte" or art == "Zufall":
         return ("Welt", "Poisson")
-    return ("Welt", "Poisson" if empfohlen == "Pulk-Fahrplan mit Verspätung" else empfohlen)
+    # ist das empfohlene Modell die Welt selbst (pünktlicher Fahrplan bei d = 0), wären beide Felder gleich: dann steht rechts Poisson
+    welt_selbst = (empfohlen == "Pulk-Fahrplan (pünktlich)" and d == 0) or (empfohlen == "Einzelfahrplan" and m == 1 and d == 0)
+    return ("Welt", "Poisson" if welt_selbst or empfohlen == "Pulk-Fahrplan mit Verspätung" else empfohlen)
 
 
 def seite(felder: list, dunkel: bool = False) -> str:

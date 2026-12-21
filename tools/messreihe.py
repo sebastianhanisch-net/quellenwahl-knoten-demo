@@ -2,6 +2,7 @@
 
     python tools/messreihe.py tabellen     # Phase 1: Tabellen der Regel (Seeds 14400 bis 14439), schreibt precomputed.json
     python tools/messreihe.py pruefung     # Phase 2: 200 Prüfinstanzen (Seeds 14500 bis 14699) gegen die Tabellen, ergänzt precomputed.json
+    python tools/messreihe.py urteile      # Urteile und Zählungen aus den gespeicherten Prüfinstanzen neu bilden
     python tools/messreihe.py bericht      # schreibt tools/ERGEBNIS.md aus precomputed.json
 
 Die Schwellen der Urteile stehen in tools/HYPOTHESEN.md und wurden vor dem ersten Lauf festgelegt."""
@@ -44,6 +45,7 @@ def tabellen():
     d["flotte"] = M.tabelle_flotte(melde=melde)
     speichere(d)
     d["tourstreuung"] = M.tabelle_tourstreuung()
+    d["tourstreuung_gepaart"] = M.tourstreuung_gepaart()
     speichere(d)
     melde("Tabellen fertig")
 
@@ -56,7 +58,18 @@ def pruefung():
     d["urteile"] = M.urteile(d, d["tourstreuung"], zeilen)
     speichere(d)
     for u in d["urteile"]:
-        melde(f"{u['name']}: {'bestätigt' if u['bestaetigt'] else 'WIDERLEGT'} – {u['text']}")
+        melde(f"{u['name']}: {u['status']} – {u['text']}")
+
+
+def urteile():
+    """Urteile und Zählungen aus den gespeicherten Prüfinstanzen neu bilden (ohne neu zu messen); die gepaarten Schritte der Tourstreuung werden mit denselben Seeds nachgerechnet."""
+    d = lade()
+    d["tourstreuung_gepaart"] = M.tourstreuung_gepaart()
+    d["auswertung"] = M.auswertung(d["pruefung"])
+    d["urteile"] = M.urteile(d, d["tourstreuung"], d["pruefung"])
+    speichere(d)
+    for u in d["urteile"]:
+        melde(f"{u['name']}: {u['status']} – {u['text']}")
 
 
 def bericht():
@@ -67,7 +80,7 @@ def bericht():
          f"Wahrheit je Instanz über {d['kopf']['wahrheit_seeds']} Seeds ab 14700. Zeiten in Bedienzeiten. Alle Anlagenwerte sind angenommen. Schwellen: tools/HYPOTHESEN.md (vor der Messung).", "",
          "## Urteile gegen die vorab festgelegten Hypothesen", ""]
     for u in d.get("urteile", []):
-        L.append(f"* **{u['name']} – {'bestätigt' if u['bestaetigt'] else 'widerlegt'}:** {u['text']}")
+        L.append(f"* **{u['name']} – {u['status']}:** {u['text']}")
     L += ["", "## Verhältnis offen / Flotte (Tour Erlang-4, Bedienung Erlang-2; Mittel ± Standardfehler)", "",
           "| c | ρ0 | " + " | ".join(f"v = {v}" for v in f["v"]) + " |", "|---|---|" + "---|" * len(f["v"])]
     for ci, c in enumerate(f["c"]):
@@ -94,7 +107,8 @@ def bericht():
               f"* Gesamttreffer (Aussage „Poisson reicht“ / „reicht nicht“ stimmt mit der Simulation überein): {a['gesamt'][0]} von {a['gesamt'][1]}",
               f"* Flotte-Welten: {a['flotte'][0]} von {a['flotte'][1]}; Fahrplan-Welten: {a['fahrplan'][0]} von {a['fahrplan'][1]}",
               f"* im Raster: {a['im_raster'][0]} von {a['im_raster'][1]}; außerhalb des Rasters: {a['ausserhalb'][0]} von {a['ausserhalb'][1]}",
-              f"* einfachere Fahrplan-Stufe innerhalb von 25 %: {a['stufe'][0]} von {a['stufe'][1]} (ohne die Fälle, in denen das Modell die Welt selbst ist)",
+              f"* einfachere Fahrplan-Stufe innerhalb von 25 %: {a['stufe_alle'][0]} von {a['stufe_alle'][1]}; ohne die Fälle, in denen das Modell die Welt selbst ist: {a['stufe'][0]} von {a['stufe'][1]}",
+              f"* Vergleich „immer: Poisson reicht nicht“: {a['basis']['gesamt'][0]} von {a['basis']['gesamt'][1]} (Flotte {a['basis']['flotte'][0]} von {a['basis']['flotte'][1]}, Fahrplan {a['basis']['fahrplan'][0]} von {a['basis']['fahrplan'][1]}, außerhalb {a['basis']['ausserhalb'][0]} von {a['basis']['ausserhalb'][1]})",
               f"* Poisson verworfen und tatsächlich mehr als 25 % daneben: {a['verwurf'][0]} von {a['verwurf'][1]}",
               f"* Vierfeldertafel (Regel / Simulation): " + ", ".join(f"{k}: {v}" for k, v in a["matrix"].items()), ""]
     (ROOT / "tools" / "ERGEBNIS.md").write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -102,4 +116,4 @@ def bericht():
 
 
 if __name__ == "__main__":
-    {"tabellen": tabellen, "pruefung": pruefung, "bericht": bericht}[sys.argv[1] if len(sys.argv) > 1 else "tabellen"]()
+    {"tabellen": tabellen, "pruefung": pruefung, "urteile": urteile, "bericht": bericht}[sys.argv[1] if len(sys.argv) > 1 else "tabellen"]()

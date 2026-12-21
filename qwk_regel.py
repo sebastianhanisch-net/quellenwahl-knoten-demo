@@ -126,7 +126,7 @@ def empfehle(tab: dict, art: str, rho: float, c: int, *, v: float | None = None,
         reicht = q <= 1.0 + C.TOL
         raster = not hinweise
         text = (f"Das offene Modell überschätzt die Wartezeit der Flotte um den Faktor {q:.2f} (interpoliert aus der Tabelle), also um {100 * (q - 1):.0f} %; "
-                + ("das liegt innerhalb von 25 %: Poisson reicht." if reicht else "das liegt über 25 %: es braucht die Flotte."))
+                + ("das liegt innerhalb von 25 %: Poisson reicht, wenn die Rate der tatsächliche Durchsatz der Flotte ist." if reicht else "das liegt über 25 %: es braucht die Flotte."))
         return Empfehlung("Flotte", POISSON if reicht else FLOTTE, reicht, komma(text), {"verhaeltnis": q}, tuple(komma(h) for h in hinweise), raster)
     if art == "Fahrplan":
         w, begr = waits_fahrplan(tab, rho, m, d)

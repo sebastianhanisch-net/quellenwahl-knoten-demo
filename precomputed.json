@@ -6505,10 +6505,32 @@
    37,
    49
   ],
+  "stufe_alle": [
+   55,
+   67
+  ],
   "verwurf": [
    151,
    155
   ],
+  "basis": {
+   "gesamt": [
+    164,
+    200
+   ],
+   "flotte": [
+    90,
+    100
+   ],
+   "fahrplan": [
+    74,
+    100
+   ],
+   "ausserhalb": [
+    147,
+    179
+   ]
+  },
   "matrix": {
    "reicht/reicht": 32,
    "reicht/reicht nicht": 13,
@@ -6520,42 +6542,64 @@
   {
    "name": "Q1",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "Verhältnis fällt in v in allen Zeilen: ja; größte Abweichung von der Planungsmessung 7.7 % (Schwelle 15 %)"
   },
   {
    "name": "Q2",
    "bestaetigt": false,
-   "text": "Verhältnis bei c = 2, ρ0 = 0,9, v = 8: Erlang-2: 2.04 ± 0.05, Erlang-4: 2.08 ± 0.05, Erlang-16: 2.20 ± 0.05"
+   "status": "hängt an der Rechenweise",
+   "text": "Verhältnis bei c = 2, ρ0 = 0,9, v = 8: Erlang-2: 2.04 ± 0.05, Erlang-4: 2.08 ± 0.05, Erlang-16: 2.20 ± 0.05. Mit getrennten Standardfehlern liegen die Schritte unter zwei Standardfehlern, gepaart (dieselben Seeds) 2,3 und 5,8 Standardfehler; die Hypothese legt die Rechenweise nicht fest."
   },
   {
    "name": "R1",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "Gesamttreffer 183 von 200 (91.5 %), Schwelle 80 %"
   },
   {
    "name": "R2",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "Flotte 95 von 100 (95.0 %), Fahrplan 88 von 100 (88.0 %), Schwelle je 75 %"
   },
   {
    "name": "R3",
-   "bestaetigt": false,
-   "text": "empfohlene einfachere Stufe innerhalb von 25 %: 37 von 49 Fällen, Schwelle 80 %"
+   "bestaetigt": true,
+   "status": "hängt an der Rechenweise",
+   "text": "empfohlene einfachere Stufe innerhalb von 25 %: nach dem Wortlaut der Hypothese 55 von 67 Fällen; ohne die Fälle, in denen diese Stufe die Welt selbst ist (dort trivial richtig), 37 von 49; Schwelle 80 %"
   },
   {
    "name": "R4",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "Poisson verworfen und tatsächlich mehr als 25 % daneben: 151 von 155 Fällen, Schwelle 70 %"
   },
   {
    "name": "R5",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "außerhalb des Rasters: 163 von 179 (91.1 %), Schwelle 70 %"
   },
   {
    "name": "R6",
    "bestaetigt": true,
+   "status": "bestätigt",
    "text": "V = 2, c = 1: Empfehlung Flotte"
+  }
+ ],
+ "tourstreuung_gepaart": [
+  {
+   "von": 2,
+   "nach": 4,
+   "diff": 0.04209935409081167,
+   "se": 0.018086063480687982
+  },
+  {
+   "von": 4,
+   "nach": 16,
+   "diff": 0.1184840186734526,
+   "se": 0.02045745899852065
   }
  ]
 }

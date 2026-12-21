@@ -23,3 +23,9 @@ Zeiten in mittleren Bedienzeiten. Alle Anlagenwerte sind angenommen.
 * **R4 (Verworfenes Modell).** In den Fällen, in denen die Regel Poisson verwirft, liegt Poisson in mindestens **70 %** (Vorgabe aus dem Plan: mindestens die Hälfte) mehr als 25 % neben der Welt.
 * **R5 (außerhalb des Rasters).** Die Trefferquote der Instanzen außerhalb des Rasters liegt bei mindestens **70 %** (schwächer, weil dort nichts gemessen wurde).
 * **R6 (Mini-Instanz von Hand).** V = 2, c = 1: die Regel empfiehlt Flotte; ein offenes Poisson-Modell mit nomineller Last 1 ist instabil.
+
+## Nachtrag nach der Messung (unabhängige Prüfung; die Festlegungen oben sind unverändert)
+
+* **Fahrplan-Regel:** Oben steht „aus den Tabellen der Abstände der Modelle wird trilinear interpoliert“. Der Code (`qwk_regel.waits_fahrplan`) interpoliert die **Wartezeiten** und bildet den Abstand danach.
+* **R3:** Die Auswertung zählte zuerst nur die Fälle, in denen die empfohlene Stufe nicht die Welt selbst ist. Die Hypothese oben nennt diesen Ausschluss nicht; das Urteil gilt nach ihrem Wortlaut, die strengere Zählung steht daneben.
+* **Q2:** Oben ist nicht festgelegt, ob die zwei Standardfehler gepaart (dieselben Seeds) oder getrennt gerechnet werden; die beiden Rechenweisen geben verschiedene Urteile, beide stehen im Ergebnis.

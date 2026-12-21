@@ -12,7 +12,7 @@ Drei Dateien, ohne Bibliothek und ohne Netzzugriff:
 | `qwk_draufsicht.html` | selbstgenügende Seite (HTML, CSS, zwei Skripte plus Datenblock): Block `daten` (die Szenen), Block `kern` (Auswertung und Zeichnen, ohne DOM benutzbar, für Tests), Block `ui` (Regler, Tasten, Zeitschleife). |
 | `tests/draufsicht_pruefen.js` | prüft die Seite mit Node ohne Browser (Auswertung gegen eine unabhängige Zählung, Zeichnen gegen einen Ersatz-Zeichenkontext, Bedienung gegen ein nachgebautes `document`/`window`). Wird übersprungen, wenn `node` fehlt. |
 
-Die App ruft `qwk_szene.szene_live(...)` und `qwk_szene.seite(...)` und zeigt das Ergebnis mit `st.iframe(html, height="content")` (Streamlit 1.64 oder neuer; die Seite meldet ihre Höhe selbst mit der Nachricht `streamlit:iframe:setSize`). Hell und Dunkel: `seite(felder, dunkel)` mit `qwk_layout.dunkles_design()`. Zwei Felder stehen nebeneinander (Poisson und die gewählte Quelle; ist Poisson gewählt, der Pulk-Fahrplan) und teilen sich einen Zeitregler.
+Die App ruft `qwk_szene.szene_feld(...)` und `qwk_szene.seite(...)` und zeigt das Ergebnis mit `st.iframe(html, height="content")` (Streamlit 1.64 oder neuer; die Seite meldet ihre Höhe selbst mit der Nachricht `streamlit:iframe:setSize`). Hell und Dunkel: `seite(felder, dunkel)` mit `qwk_layout.dunkles_design()`. Zwei Felder stehen nebeneinander (links die Welt, rechts ein Vergleichsmodell, siehe `felder`) und teilen sich einen Zeitregler.
 
 ## 2. Funktionen von `qwk_szene.py`
 
@@ -20,14 +20,13 @@ Die App ruft `qwk_szene.szene_live(...)` und `qwk_szene.seite(...)` und zeigt da
 |---|---|
 | `tick(t)` | Tick einer Zeit in Bedienzeiten: `floor(10 · t + 0,5)`, Halbes nach oben. |
 | `szene(c, a, w, s, von, dauer, kopf=None)` | Szene für den Ausschnitt `[von, von + dauer)` aus den Feldern eines Laufs: Ankunftszeiten `a` (aufsteigend), Wartezeiten `w`, Bedienzeiten `s`. Die Felder dürfen länger sein als der Ausschnitt. Wirft `ValueError`, wenn das Protokoll sich widerspricht (mehr als `c` Fahrzeuge zugleich in Bedienung). |
-| `von_tick(rho, c)` | Beginn des Ausschnitts, gleich für alle Quellen: der Tick der Zeit, zu der bei mittlerer Rate `rho · c` die Ankunft Nummer `WARM` fällig wäre (dahinter liegt das Einschwingen). |
-| `szene_live(rho, c, k, m, seed, quelle, dauer=300, n=None)` | rechnet den Lauf so weit, dass alle Ankünfte des Ausschnitts darin liegen (Ankünfte verdoppeln, bis es reicht), und ruft `szene`. `n` erzwingt die Zahl der Ankünfte (nur für Tests: jeder ausreichend lange Lauf liefert dieselbe Szene). |
-| `felder_quellen(gewaehlt)` | die zwei Quellen nebeneinander. |
+| `szene_feld(feld, art, rho, c, ks, seed, V=…, kt=…, m=…, d=…)` | Szene eines Feldes ("Welt" oder ein Modell). Rechnet den Lauf so weit, dass alle Ankünfte des Ausschnitts darin liegen; beide Felder beginnen zum selben Tick. Der Beginn liegt bei Fahrplan und Zufall hinter den ersten 300 Ankünften, bei der Flotte hinter dem Einschwingen von 10 Zyklen. |
+| `felder(art, empfohlen, m, d)` | die zwei Felder: links die Welt, rechts das empfohlene Modell, wenn es einfacher ist als die Welt, sonst Poisson. |
 | `seite(felder, dunkel)` | HTML mit eingebetteten Szenen; `felder` ist eine Liste von `(Titel, Szene)`, ein oder zwei Felder. |
 | `szene_text(sz)`, `szene_hash(sz)` | kanonische Textform (Schlüssel sortiert, ohne Leerzeichen) und ihr SHA-256. |
-| Konstanten `SZENE_DAUER`, `TICKS_JE_ZEIT` | Ausschnitt der App: 300 Ticks, zehn Ticks je Bedienzeit (30 Bedienzeiten, wie das Zeitfenster darüber). |
+| Konstanten `SZENE_DAUER`, `TICKS_JE_ZEIT` | Ausschnitt der App: 300 Ticks, zehn Ticks je Bedienzeit (30 Bedienzeiten). |
 
-Alles ist ganzzahlig oder gerundet (nur Multiplikation, Addition, `floor`; kein `**`, kein pow, exp oder log): dieselbe Szene auf jeder Plattform. Ein Test prüft das am Syntaxbaum. Der Kern (`qwk_algorithm.py`, `qwk_scenario.py`) bleibt unverändert; die Szene liest nur seine Ergebnisse.
+Alles ist ganzzahlig oder gerundet (nur Multiplikation, Addition, `floor`; kein `**`, kein pow, exp oder log): dieselbe Szene auf jeder Plattform. Ein Test prüft das am Syntaxbaum. Der Kern (`qwk_algorithm.py`) bleibt unverändert; die Szene liest nur seine Ergebnisse.
 
 ## 3. Format der Szene (`format` = 1)
 
@@ -36,7 +35,7 @@ Alle Ticks sind Ticks des Laufs, nicht auf den Beginn des Ausschnitts bezogen. G
 | Feld | Inhalt |
 |---|---|
 | `format` | Versionsnummer des Formats |
-| `kopf` | `c`, `ticks_je_zeit`, dazu die Angaben, die der Aufrufer mitgibt (`rho`, `k`, `m`, `seed`, `quelle`); nur zur Anzeige. `m` ist `null` bei Poisson. |
+| `kopf` | `c`, `ticks_je_zeit`, dazu `rho`, `ks`, `seed`, `quelle`, `art`, `m` und bei der Flotte `V`; nur zur Anzeige. `m` ist `null` bei Poisson und bei der Flotte. |
 | `von`, `bis` | Ausschnitt `[von, bis)` |
 | `fahrzeuge` | Fahrzeuge des Ausschnitts, nach Nummer: alle, die vor `bis` ankommen und nicht schon vor `von` abgefertigt sind |
 | `schlange` | `schlange[j]` = Fahrzeuge, die am Ende des Ticks `von − 1 + j` angekommen und noch nicht gestartet sind, `j = 0 … dauer` |
@@ -67,7 +66,7 @@ Ein Pulk besteht aus Fahrzeugen mit demselben `an`. Wegen der Rundung können zw
 
 ## 5. Regeln
 
-1. **Die Szene rechnet nichts.** Sie rundet Zeitstempel auf Ticks und leitet nur ab, was daraus folgt (Bediener, Schlangenlänge, Belegung). Die mittlere Wartezeit der Draufsicht ist aus gerundeten Ticks gebildet; sie weicht von der Messung der App (ungerundet, über mehrere Läufe) um die Rundung ab (je Fahrzeug höchstens eine Zehntel Bedienzeit) und gilt nur für den Ausschnitt.
+1. **Die Szene rechnet nichts.** Sie rundet Zeitstempel auf Ticks und leitet nur ab, was daraus folgt (Bediener, Schlangenlänge, Belegung). Die mittlere Wartezeit der Draufsicht ist aus gerundeten Ticks eines eigenen, kurzen Laufs gebildet; sie gilt nur für den Ausschnitt und kann deutlich von den Mittelwerten der App abweichen.
 2. **Kurzer und langer Lauf liefern dieselbe Szene** (Test mit `n`).
 3. **Zähler der Szene = Zähler des Laufs**, gezählt am Protokoll mit denselben Rundungen (Test).
 4. **Nichts von außen:** keine Adresse, kein Nachladen, kein `eval`; Daten stehen im Block `daten` und enthalten `<` nur als JSON-Escape.

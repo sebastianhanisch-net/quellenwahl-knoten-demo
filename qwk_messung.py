@@ -32,7 +32,7 @@ def rate_aus_durchsatz(durchsatz: float, c: int) -> float:
     return min(durchsatz, 0.99 * c)
 
 
-def flotte_zelle(V: int, c: int, rho0: float, kt: int, ks: int, seeds=C.TABELLE_SEEDS) -> dict:
+def flotte_zelle(V: int, c: int, rho0: float, kt: int, ks: int, seeds=C.TABELLE_SEEDS, je_seed: bool = False) -> dict:
     """Flotte gegen das offene Poisson-Modell bei GLEICHEM Durchsatz (Vergleichsmaß wie in Stück 3) und bei der nominalen Last rho0 (was man ohne Wissen über den Durchsatz rechnen würde)."""
     wf, dur, wo, wn = [], [], [], []
     for s in seeds:
@@ -42,7 +42,8 @@ def flotte_zelle(V: int, c: int, rho0: float, kt: int, ks: int, seeds=C.TABELLE_
         wo.append(A.modell_poisson(rate_aus_durchsatz(d, c), c, ks, s, C.N_ANK, C.WARM))
         wn.append(A.modell_poisson(rho0 * c, c, ks, s, C.N_ANK, C.WARM))
     f, o, n = mittel_se(wf), mittel_se(wo), mittel_se(wn)
-    return {"V": V, "v": V / c, "c": c, "rho0": rho0, "kt": kt, "ks": ks, "wait_flotte": f, "durchsatz": mittel_se(dur), "wait_offen": o, "wait_nominal": n,
+    roh = {"je_flotte": wf, "je_offen": wo} if je_seed else {}
+    return {**roh, "V": V, "v": V / c, "c": c, "rho0": rho0, "kt": kt, "ks": ks, "wait_flotte": f, "durchsatz": mittel_se(dur), "wait_offen": o, "wait_nominal": n,
             "verhaeltnis": verhaeltnis(o, f), "verhaeltnis_nominal": verhaeltnis(n, f)}
 
 
@@ -69,6 +70,25 @@ def tabelle_flotte(seeds=C.TABELLE_SEEDS, melde=None) -> dict:
 def tabelle_tourstreuung(seeds=C.TABELLE_SEEDS) -> list[dict]:
     """Q2: Verhältnis offen/Flotte bei c = 2, ρ0 = 0,9, v = 8 für Erlang-2, -4 und -16 der Tour."""
     return [flotte_zelle(16, 2, 0.9, kt, C.KS_GEMESSEN, seeds) for kt in C.KT_VERGLEICH]
+
+
+def gepaarter_schritt(a: dict, b: dict) -> tuple[float, float]:
+    """Unterschied der Verhältnisse zweier Zellen mit DENSELBEN Seeds (Zellen mit `je_seed`) samt Jackknife-Standardfehler: beide Verhältnisse werden jeweils ohne denselben Seed neu gebildet."""
+    fa, oa, fb, ob = (np.asarray(x, dtype=float) for x in (a["je_flotte"], a["je_offen"], b["je_flotte"], b["je_offen"]))
+    n = len(fa)
+    teil = np.array([(ob.sum() - ob[i]) / (fb.sum() - fb[i]) - (oa.sum() - oa[i]) / (fa.sum() - fa[i]) for i in range(n)])
+    se = math.sqrt((n - 1) / n * float(((teil - teil.mean()) ** 2).sum()))
+    return float(ob.mean() / fb.mean() - oa.mean() / fa.mean()), se
+
+
+def tourstreuung_gepaart(seeds=C.TABELLE_SEEDS) -> list[dict]:
+    """Die Schritte der Q2-Reihe (Erlang-2 → -4 → -16) gepaart gerechnet."""
+    zellen = [flotte_zelle(16, 2, 0.9, kt, C.KS_GEMESSEN, seeds, je_seed=True) for kt in C.KT_VERGLEICH]
+    out = []
+    for a, b in zip(zellen, zellen[1:]):
+        d, se = gepaarter_schritt(a, b)
+        out.append({"von": a["kt"], "nach": b["kt"], "diff": d, "se": se})
+    return out
 
 
 def tabelle_fahrplan(seeds=C.TABELLE_SEEDS, melde=None) -> dict:
@@ -162,7 +182,12 @@ def auswertung(zeilen: list[dict]) -> dict:
     out = {"gesamt": anteil(zeilen), "flotte": anteil(zeilen, lambda r: r["art"] == "Flotte"), "fahrplan": anteil(zeilen, lambda r: r["art"] == "Fahrplan"),
            "im_raster": anteil(zeilen, lambda r: r["raster"]), "ausserhalb": anteil(zeilen, lambda r: not r["raster"]),
            "stufe": anteil(zeilen, lambda r: r["art"] == "Fahrplan" and r["empfehlung"] != R.PULK_VERSP and not r["empfohlen_leer"], lambda r: r["abstand_empfohlen"] <= C.TOL),
+           "stufe_alle": anteil(zeilen, lambda r: r["art"] == "Fahrplan" and r["empfehlung"] != R.PULK_VERSP, lambda r: r["abstand_empfohlen"] <= C.TOL),
            "verwurf": anteil(zeilen, lambda r: not r["poisson_reicht_regel"], lambda r: r["abstand_poisson"] > C.TOL)}
+    # Basisrate: wie oft träfe eine Regel, die immer „Poisson reicht nicht“ sagt
+    nie = lambda r: not r["poisson_reicht_wahr"]
+    out["basis"] = {"gesamt": anteil(zeilen, ziel=nie), "flotte": anteil(zeilen, lambda r: r["art"] == "Flotte", nie), "fahrplan": anteil(zeilen, lambda r: r["art"] == "Fahrplan", nie),
+                    "ausserhalb": anteil(zeilen, lambda r: not r["raster"], nie)}
     mat = {}
     for r in zeilen:
         mat[(r["poisson_reicht_regel"], r["poisson_reicht_wahr"])] = mat.get((r["poisson_reicht_regel"], r["poisson_reicht_wahr"]), 0) + 1
@@ -175,8 +200,8 @@ def urteile(tab: dict, kt_tab: list[dict], zeilen: list[dict]) -> list[dict]:
     """Urteil je Hypothese (Schwellen wie vorab in tools/HYPOTHESEN.md festgelegt)."""
     out = []
 
-    def u(name, ok, text):
-        out.append({"name": name, "bestaetigt": bool(ok), "text": text})
+    def u(name, ok, text, status=None):
+        out.append({"name": name, "bestaetigt": bool(ok), "status": status or ("bestätigt" if ok else "widerlegt"), "text": text})
 
     q = {k: tab["flotte"][k] for k in ("c", "rho0", "v")}
     vh = np.asarray(tab["flotte"]["verhaeltnis"], dtype=float)[..., 0]
@@ -191,7 +216,12 @@ def urteile(tab: dict, kt_tab: list[dict], zeilen: list[dict]) -> list[dict]:
     u("Q1", fallend and worst <= 0.15, f"Verhältnis fällt in v in allen Zeilen: {'ja' if fallend else 'nein'}; größte Abweichung von der Planungsmessung {100 * worst:.1f} % (Schwelle 15 %)")
     k = {r["kt"]: r["verhaeltnis"] for r in kt_tab}
     ok2 = all(k[a][0] + 2 * math.hypot(k[a][1], k[b][1]) <= k[b][0] for a, b in ((2, 4), (4, 16)))
-    u("Q2", ok2, "Verhältnis bei c = 2, ρ0 = 0,9, v = 8: " + ", ".join(f"Erlang-{x}: {k[x][0]:.2f} ± {k[x][1]:.2f}" for x in sorted(k)))
+    paare = tab["tourstreuung_gepaart"]
+    ok_gepaart = all(p["diff"] >= 2 * p["se"] for p in paare)
+    u("Q2", ok2, "Verhältnis bei c = 2, ρ0 = 0,9, v = 8: " + ", ".join(f"Erlang-{x}: {k[x][0]:.2f} ± {k[x][1]:.2f}" for x in sorted(k))
+      + f". Mit getrennten Standardfehlern liegen die Schritte {'über' if ok2 else 'unter'} zwei Standardfehlern, gepaart (dieselben Seeds) " +
+      " und ".join(f"{p['diff'] / p['se']:.1f}" for p in paare).replace(".", ",") + " Standardfehler; die Hypothese legt die Rechenweise nicht fest.",
+      "hängt an der Rechenweise" if ok2 != ok_gepaart else None)
     a = auswertung(zeilen)
 
     def quote(p):
@@ -200,7 +230,9 @@ def urteile(tab: dict, kt_tab: list[dict], zeilen: list[dict]) -> list[dict]:
     u("R1", quote(a["gesamt"]) >= 0.80, f"Gesamttreffer {a['gesamt'][0]} von {a['gesamt'][1]} ({100 * quote(a['gesamt']):.1f} %), Schwelle 80 %")
     u("R2", quote(a["flotte"]) >= 0.75 and quote(a["fahrplan"]) >= 0.75,
       f"Flotte {a['flotte'][0]} von {a['flotte'][1]} ({100 * quote(a['flotte']):.1f} %), Fahrplan {a['fahrplan'][0]} von {a['fahrplan'][1]} ({100 * quote(a['fahrplan']):.1f} %), Schwelle je 75 %")
-    u("R3", a["stufe"][1] > 0 and quote(a["stufe"]) >= 0.80, f"empfohlene einfachere Stufe innerhalb von 25 %: {a['stufe'][0]} von {a['stufe'][1]} Fällen, Schwelle 80 %")
+    ok_alle, ok_streng = a["stufe_alle"][1] > 0 and quote(a["stufe_alle"]) >= 0.80, a["stufe"][1] > 0 and quote(a["stufe"]) >= 0.80
+    u("R3", ok_alle, f"empfohlene einfachere Stufe innerhalb von 25 %: nach dem Wortlaut der Hypothese {a['stufe_alle'][0]} von {a['stufe_alle'][1]} Fällen; ohne die Fälle, in denen diese Stufe die Welt "
+      f"selbst ist (dort trivial richtig), {a['stufe'][0]} von {a['stufe'][1]}; Schwelle 80 %", "hängt an der Rechenweise" if ok_alle != ok_streng else None)
     u("R4", a["verwurf"][1] > 0 and quote(a["verwurf"]) >= 0.70, f"Poisson verworfen und tatsächlich mehr als 25 % daneben: {a['verwurf'][0]} von {a['verwurf'][1]} Fällen, Schwelle 70 %")
     u("R5", a["ausserhalb"][1] > 0 and quote(a["ausserhalb"]) >= 0.70, f"außerhalb des Rasters: {a['ausserhalb'][0]} von {a['ausserhalb'][1]} ({100 * quote(a['ausserhalb']):.1f} %), Schwelle 70 %")
     mini = R.empfehle(tab, "Flotte", 0.9, 1, v=2.0)

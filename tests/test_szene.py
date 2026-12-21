@@ -93,8 +93,11 @@ def test_widerspruechiges_protokoll_wirft():
 
 def test_felder_welt_gegen_modell():
     assert Z.felder("Flotte", "Flotte") == ("Welt", "Poisson")
+    assert Z.felder("Fahrplan", "Pulk-Fahrplan (pünktlich)", 8, 0.0) == ("Welt", "Poisson")      # das empfohlene Modell ist die Welt selbst
+    assert Z.felder("Fahrplan", "Einzelfahrplan", 1, 0.0) == ("Welt", "Poisson")
+    assert Z.felder("Fahrplan", "Einzelfahrplan", 8, 0.0) == ("Welt", "Einzelfahrplan")
     assert Z.felder("Zufall", "Poisson") == ("Welt", "Poisson")
-    assert Z.felder("Fahrplan", "Pulk-Fahrplan (pünktlich)") == ("Welt", "Pulk-Fahrplan (pünktlich)")
+    assert Z.felder("Fahrplan", "Pulk-Fahrplan (pünktlich)", 8, 0.5) == ("Welt", "Pulk-Fahrplan (pünktlich)")
     assert Z.felder("Fahrplan", "Pulk-Fahrplan mit Verspätung") == ("Welt", "Poisson")
 
 

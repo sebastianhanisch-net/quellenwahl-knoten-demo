@@ -162,7 +162,7 @@ def test_app_bettet_die_draufsicht_mit_dem_lauf_der_seitenleiste_ein():
         assert sz["bis"] - sz["von"] == Z.SZENE_DAUER
     assert daten["dunkel"] is False
     texte = " ".join(c.value for c in at.caption)
-    assert "Die Draufsicht rechnet nichts: Sie spielt das Protokoll des Laufs ab" in texte and "gelten nur für diesen Ausschnitt" in texte
+    assert "Die Draufsicht spielt das Protokoll eines eigenen, kurzen Laufs ab" in texte and "gelten nur für diesen Ausschnitt" in texte
     assert any("Draufsicht" in s.value for s in at.subheader)
 
 
@@ -174,8 +174,12 @@ def test_app_zeigt_bei_einem_fahrplan_die_welt_neben_dem_empfohlenen_modell():
     at.run(timeout=TIMEOUT)
     assert not at.exception, [str(e) for e in at.exception]
     daten = _iframe_daten(at)
-    assert [f["titel"] for f in daten["felder"]] == ["Fahrplan (Welt)", "Pulk-Fahrplan (pünktlich)"]
-    assert [f["szene"]["kopf"]["m"] for f in daten["felder"]] == [8, 8]
+    assert [f["titel"] for f in daten["felder"]] == ["Fahrplan (Welt)", "Poisson"]           # der empfohlene pünktliche Pulk ist bei d = 0 die Welt selbst
+    assert [f["szene"]["kopf"]["m"] for f in daten["felder"]] == [8, None]
+    at.slider(key="d_slider").set_value(0.5)
+    at.run(timeout=TIMEOUT)
+    assert not at.exception, [str(e) for e in at.exception]
+    assert [f["titel"] for f in _iframe_daten(at)["felder"]][0] == "Fahrplan (Welt)"
 
 
 def test_app_bei_zufall_stellt_der_welt_poisson_gegenueber():

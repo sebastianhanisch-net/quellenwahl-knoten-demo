@@ -92,6 +92,10 @@ def verdict_nachprobe(e: R.Empfehlung, lv: dict) -> tuple[str, str]:
     zahl = f"Poisson liegt im Live-Lauf {100 * p['abstand']:.0f} % neben der Welt"
     if e.welt == "Zufall":
         return "info", "Die Welt ist hier selbst Poisson: nichts zu vergleichen."
+    stufe = lv["modelle"].get(e.modell) if e.welt == "Fahrplan" and e.modell != R.POISSON else None
+    if p["reicht"] == e.poisson_reicht and stufe is not None and not stufe["reicht"]:
+        return "error", (f"Bei „Poisson reicht nicht“ stimmt die Regel mit dem Live-Lauf überein ({zahl}), aber das empfohlene Modell „{e.modell}“ liegt im Live-Lauf "
+                         f"{100 * stufe['abstand']:.0f} % neben der Welt (außerhalb von 25 %). Die Regel liest Tabellen und der Live-Lauf rechnet nur {C.LIVE_ANZAHL} Seeds: Nahe der Grenze kann beides schwanken.")
     if p["reicht"] == e.poisson_reicht:
         return "success", f"Die Regel stimmt mit dem Live-Lauf überein: {zahl} ({'innerhalb' if p['reicht'] else 'außerhalb'} von 25 %)."
     return "error", (f"Die Regel und der Live-Lauf widersprechen sich: {zahl} ({'innerhalb' if p['reicht'] else 'außerhalb'} von 25 %), die Regel sagt "

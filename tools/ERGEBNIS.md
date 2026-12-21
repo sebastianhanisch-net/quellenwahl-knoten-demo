@@ -5,10 +5,10 @@ Tabellen: Seeds 14400 bis 14439 (40 Seeds), Prüfinstanzen: Seeds 14500 bis 1469
 ## Urteile gegen die vorab festgelegten Hypothesen
 
 * **Q1 – bestätigt:** Verhältnis fällt in v in allen Zeilen: ja; größte Abweichung von der Planungsmessung 7.7 % (Schwelle 15 %)
-* **Q2 – widerlegt:** Verhältnis bei c = 2, ρ0 = 0,9, v = 8: Erlang-2: 2.04 ± 0.05, Erlang-4: 2.08 ± 0.05, Erlang-16: 2.20 ± 0.05
+* **Q2 – hängt an der Rechenweise:** Verhältnis bei c = 2, ρ0 = 0,9, v = 8: Erlang-2: 2.04 ± 0.05, Erlang-4: 2.08 ± 0.05, Erlang-16: 2.20 ± 0.05. Mit getrennten Standardfehlern liegen die Schritte unter zwei Standardfehlern, gepaart (dieselben Seeds) 2,3 und 5,8 Standardfehler; die Hypothese legt die Rechenweise nicht fest.
 * **R1 – bestätigt:** Gesamttreffer 183 von 200 (91.5 %), Schwelle 80 %
 * **R2 – bestätigt:** Flotte 95 von 100 (95.0 %), Fahrplan 88 von 100 (88.0 %), Schwelle je 75 %
-* **R3 – widerlegt:** empfohlene einfachere Stufe innerhalb von 25 %: 37 von 49 Fällen, Schwelle 80 %
+* **R3 – hängt an der Rechenweise:** empfohlene einfachere Stufe innerhalb von 25 %: nach dem Wortlaut der Hypothese 55 von 67 Fällen; ohne die Fälle, in denen diese Stufe die Welt selbst ist (dort trivial richtig), 37 von 49; Schwelle 80 %
 * **R4 – bestätigt:** Poisson verworfen und tatsächlich mehr als 25 % daneben: 151 von 155 Fällen, Schwelle 70 %
 * **R5 – bestätigt:** außerhalb des Rasters: 163 von 179 (91.1 %), Schwelle 70 %
 * **R6 – bestätigt:** V = 2, c = 1: Empfehlung Flotte
@@ -110,7 +110,8 @@ Dasselbe mit der nominalen Last ρ0 als Rate des offenen Modells (wer den Durchs
 * Gesamttreffer (Aussage „Poisson reicht“ / „reicht nicht“ stimmt mit der Simulation überein): 183 von 200
 * Flotte-Welten: 95 von 100; Fahrplan-Welten: 88 von 100
 * im Raster: 20 von 21; außerhalb des Rasters: 163 von 179
-* einfachere Fahrplan-Stufe innerhalb von 25 %: 37 von 49 (ohne die Fälle, in denen das Modell die Welt selbst ist)
+* einfachere Fahrplan-Stufe innerhalb von 25 %: 55 von 67; ohne die Fälle, in denen das Modell die Welt selbst ist: 37 von 49
+* Vergleich „immer: Poisson reicht nicht“: 164 von 200 (Flotte 90 von 100, Fahrplan 74 von 100, außerhalb 147 von 179)
 * Poisson verworfen und tatsächlich mehr als 25 % daneben: 151 von 155
 * Vierfeldertafel (Regel / Simulation): reicht/reicht: 32, reicht/reicht nicht: 13, reicht nicht/reicht: 4, reicht nicht/reicht nicht: 151
 

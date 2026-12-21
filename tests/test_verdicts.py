@@ -49,6 +49,16 @@ def test_nachprobe_widerspruch_ist_error_und_nennt_beides():
     assert kind == "error" and "„Poisson reicht nicht“" in text
 
 
+def test_nachprobe_empfohlene_fahrplanstufe_ausserhalb_ist_error():
+    e = _e("Fahrplan", R.EINZEL, False)
+    lv = _lv(1.0, 2.0)                                                                             # Poisson 100 % daneben: die Aussage „reicht nicht“ stimmt
+    lv["modelle"][R.EINZEL] = {"mittel": 1.28, "se": 0.0, "abstand": 0.28, "reicht": False}
+    kind, text = ev.verdict_nachprobe(e, lv)
+    assert kind == "error" and "Einzelfahrplan" in text and "28 %" in text
+    lv["modelle"][R.EINZEL] = {"mittel": 1.1, "se": 0.0, "abstand": 0.10, "reicht": True}
+    assert ev.verdict_nachprobe(e, lv)[0] == "success"
+
+
 def test_nachprobe_zufall_hat_nichts_zu_vergleichen():
     assert ev.verdict_nachprobe(_e("Zufall", R.POISSON, True), _lv(1.0, 1.0))[0] == "info"
 
